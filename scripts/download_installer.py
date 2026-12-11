@@ -2,10 +2,12 @@
 import concurrent.futures
 import hashlib
 import json
+import os
 import pathlib
 import re
 import time
 import urllib.request
+import urllib.parse
 
 manifest = json.loads(pathlib.Path('release.json').read_text())
 version = manifest['version']
@@ -17,6 +19,14 @@ assert name == f'CZAI-Generic_{version}_x64-setup.exe'
 assert isinstance(size, int) and size > 0
 assert re.fullmatch(r'[a-f0-9]{64}', checksum)
 url = f'https://www.changzhiai.com/czai-download/{name}'
+event_file = os.environ.get('GITHUB_EVENT_PATH')
+if event_file:
+    candidate = json.loads(pathlib.Path(event_file).read_text()).get('inputs', {}).get('asset_url')
+    if candidate:
+        parsed = urllib.parse.urlparse(candidate)
+        assert parsed.scheme == 'https' and parsed.hostname == 'release-assets.githubusercontent.com'
+        url = candidate
+        print('::add-mask::' + candidate, flush=True)
 chunk_size = 16 * 1024 * 1024
 parts = pathlib.Path('.download-parts')
 parts.mkdir(exist_ok=True)
