@@ -1,0 +1,38 @@
+name: Publish verified CZAI downloads
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify official installer
+        run: python3 scripts/download_installer.py
+      - name: Upload verified assets and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json; print(json.load(open("release.json"))["version"])')
+          name=$(python3 -c 'import json; print(json.load(open("release.json"))["name"])')
+          gh release upload "v$version" "$name" "$name.sha256" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release view "v$version" --repo "$GITHUB_REPOSITORY" --json assets > uploaded-assets.json
+          python3 - <<'PY'
+          import json
+          manifest = json.load(open('release.json'))
+          assets = json.load(open('uploaded-assets.json'))['assets']
+          installer = next(a for a in assets if a['name'] == manifest['name'])
+          assert installer['state'] == 'uploaded'
+          assert installer['size'] == manifest['bytes']
+          assert installer['digest'] == 'sha256:' + manifest['sha256']
+          assert any(a['name'] == manifest['name'] + '.sha256' and a['state'] == 'uploaded' for a in assets)
+          PY
+          gh release edit "v$version" --repo "$GITHUB_REPOSITORY" --draft=false --latest --title "CZAI v$version" --notes-file "releases/v$version.md"
+          gh release view "v$version" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,url,assets
