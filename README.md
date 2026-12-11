@@ -1,6 +1,8 @@
 # CZAI 畅智AI
 
-能记住项目、能操作电脑、能边做边讲的可视化 AI 工作伙伴。
+**CZAI 是由畅智（广西）云科技开发的一款 AI 智能体数字员工。**
+
+支持项目上下文记忆和分步任务协作，可协助完成资料整理、文档与表格处理、浏览器和桌面操作；通过专家、技能、插件与应用连接器扩展专业能力，在授权范围内执行工作，重要操作保留人工确认。
 
 [下载最新版本](https://github.com/metahuan/czai-releases/releases/latest) · [官网下载](https://www.changzhiai.com/download) · [使用文档](https://www.changzhiai.com/docs)
 
