@@ -2,6 +2,11 @@ name: Publish verified CZAI downloads
 
 on:
   workflow_dispatch:
+    inputs:
+      asset_url:
+        description: Optional temporary URL for the same verified installer on GitHub
+        required: false
+        type: string
 
 permissions:
   contents: write
