@@ -1,0 +1,45 @@
+name: Verify anonymous CZAI download
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify full public download without credentials
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, re, urllib.request
+          release=json.loads(pathlib.Path('release.json').read_text())
+          version=release['version']
+          assert re.fullmatch(r'\d+\.\d+\.\d+',version)
+          name=release['name']
+          assert name==f'CZAI-Generic_{version}_x64-setup.exe'
+          url=f'https://github.com/metahuan/czai-releases/releases/download/v{version}/{name}'
+          request=urllib.request.Request(url,headers={'User-Agent':'CZAI-Anonymous-Download-Verification'})
+          digest=hashlib.sha256()
+          size=0
+          with urllib.request.urlopen(request,timeout=90) as response:
+            assert response.status==200
+            assert int(response.headers['Content-Length'])==release['bytes']
+            while True:
+              block=response.read(1024*1024)
+              if not block: break
+              digest.update(block)
+              size+=len(block)
+          assert size==release['bytes']
+          assert digest.hexdigest()==release['sha256']
+          result={'status':'passed','anonymous':True,'fullDownload':True,'version':version,'bytes':size,'sha256':digest.hexdigest(),'url':url}
+          pathlib.Path('download-verification.json').write_text(json.dumps(result,indent=2))
+          print(json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anonymous-download-verification
+          path: download-verification.json
