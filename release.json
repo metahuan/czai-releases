@@ -1,8 +1,8 @@
 {
-  "version": "1.0.2",
-  "name": "CZAI-Generic_1.0.2_x64-setup.exe",
-  "bytes": 821194939,
-  "sha256": "cd9ad4fc6e62932d0cc1bbf2cbb9f044c0119a4316297098ba64aca68b9a2161",
-  "downloadUrl": "https://github.com/metahuan/czai-releases/releases/download/v1.0.2/CZAI-Generic_1.0.2_x64-setup.exe",
+  "version": "1.0.3",
+  "name": "CZAI-Generic_1.0.3_x64-setup.exe",
+  "bytes": 703349544,
+  "sha256": "84b739d3097230e14f424b72b6f6df0ae593640bc9b0e238b04b77a31861f030",
+  "downloadUrl": "https://github.com/metahuan/czai-releases/releases/download/v1.0.3/CZAI-Generic_1.0.3_x64-setup.exe",
   "website": "https://www.changzhiai.com/download"
 }
